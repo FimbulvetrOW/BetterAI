@@ -965,6 +965,159 @@ namespace BetterAI
                 return builder;
             }
         }
+        
+        //lines 8731-8831
+        public override TextBuilder buildCognomenHelp(TextBuilder builder, CognomenType eCognomen, Character pCharacter, Game pGame, bool bName = true)
+        {
+            //using (new UnityProfileScope("HelpText.buildCognomenHelp"))
+            {
+                if (bName)
+                {
+                    InfoCognomen cognomen = infos().cognomen(eCognomen);
+                    TextType cogName = getGenderedCognomenName(cognomen, pCharacter?.getGender() ?? GenderType.NONE);
+                    builder.AddTEXT("TEXT_HELPTEXT_COGNOMEN_HELP_NAME", TEXTVAR_TYPE(cogName));
+                }
+
+                {
+                    int iValue = infos().cognomen(eCognomen).miLegitimacy;
+                    if (iValue != 0)
+                    {
+                        builder.Add(buildColonSpaceOne(buildLegitimacyLinkVariable(pCharacter?.player()), buildSignedTextVariable(iValue)));
+                    }
+                }
+
+                {
+                    EffectPlayerType eEffectPlayer = infos().cognomen(eCognomen).meEffectPlayer;
+                    if (eEffectPlayer != EffectPlayerType.NONE)
+                    {
+                        builder.AddTEXT("TEXT_HELPTEXT_EFFECT_PLAYER_HELP_UNLOCKS_EFFECT", buildEffectPlayerLinkVariable(eEffectPlayer, pCharacter?.player()));
+                    }
+                }
+
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                START ###
+  ##############################################*/
+                //not needed, TEXT_HELPTEXT_COGNOMEN_HELP_NAME will contain link to helptext
+                //builder.AddTEXT("TEXT_HELPTEXT_LINK_HELP_COGNOMEN");
+                if (!bName)
+                {
+                    builder.Add(buildConceptLinkVariable("CONCEPT_COGNOMEN"));
+                }
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                  END ###
+  ##############################################*/
+
+                using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
+                {
+                    int iTotal = 0;
+                    if (infos().cognomen(eCognomen).miMinValue > 0)
+                    {
+                        //int iTotal = 0;
+
+                        using (subText.BeginScope(TextBuilder.ScopeType.BULLET))
+                        {
+                            for (StatType eLoopStat = 0; eLoopStat < infos().statsNum(); eLoopStat++)
+                            {
+                                int iValue = infos().cognomen(eCognomen).maiStatValue[eLoopStat];
+                                if (iValue != 0)
+                                {
+                                    if (pCharacter != null)
+                                    {
+                                        int iStat = pCharacter.getStat(eLoopStat);
+                                        if (iStat != 0)
+                                        {
+                                            using (var scope = CollectionCache.GetListScoped<TextVariable>())
+                                            {
+                                                List<TextVariable> textVariableList = scope.Value;
+                                                textVariableList.Add(TEXTVAR_TYPE(infos().stat(eLoopStat).mName, TEXTVAR(2)));
+                                                textVariableList.Add(TEXTVAR(iStat));
+                                                textVariableList.Add(TEXTVAR(iValue));
+                                                textVariableList.Add(TEXTVAR((iValue * iStat)));
+                                                subText.AddTEXT("TEXT_HELPTEXT_COGNOMEN_HELP_STAT_EQUATION", textVariableList);
+                                                iTotal += (iValue * iStat);
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        subText.Add(buildColonSpaceOne(TEXTVAR_TYPE(infos().stat(eLoopStat).mName, TEXTVAR(2)), buildSignedTextVariable(iValue)));
+                                    }
+                                }
+                            }
+                        }
+
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                START ###
+  ##############################################*/
+                    }
+                    {
+                        bool bShowNextCognomen = (pGame != null && pCharacter != null && pCharacter.isLeader() && pCharacter.getCognomen() == eCognomen && pGame.manager().getActivePlayer() == pCharacter.getPlayer());
+                        if (bShowNextCognomen && pCharacter.player() is BetterAIPlayer pBetterAIPlayer && pBetterAIPlayer.initCognomenProgress())
+                        {
+                            using (subText.BeginScope(TextBuilder.ScopeType.INDENT))
+                            {
+                                for (int i = 0; i < BetterAIPlayer.iCognomenProgressTiers; i++)
+                                {
+                                    //closest to total score (absolute)
+                                    if (pBetterAIPlayer.maeCognomenLeastRemainingProgress[i] != CognomenType.NONE) 
+                                    {
+                                         subText.AddTEXT("TEXT_HELPTEXT_COGNOMEN_HELP_PROGRESS_OTHER", buildSignedTextVariable(infos().cognomen(pBetterAIPlayer.maeCognomenLeastRemainingProgress[i]).miLegitimacy), 
+                                             buildCognomenLinkVariable(pBetterAIPlayer.maeCognomenLeastRemainingProgress[i], pCharacter, bAddLinkColor: false, pCharacter.getGender()), 
+                                             TEXTVAR(pBetterAIPlayer.maiLeastRemainingTotal[i] - pBetterAIPlayer.maiLeastRemainingMissing[i]), TEXTVAR(pBetterAIPlayer.maiLeastRemainingTotal[i]));
+                                    }
+                                    //highest % of total score
+                                    if (pBetterAIPlayer.maeCognomenHighestPercentProgress[i] != pBetterAIPlayer.maeCognomenLeastRemainingProgress[i] && pBetterAIPlayer.maeCognomenHighestPercentProgress[i] != CognomenType.NONE)
+                                    {
+                                        subText.AddTEXT("TEXT_HELPTEXT_COGNOMEN_HELP_PROGRESS_OTHER", buildSignedTextVariable(infos().cognomen(pBetterAIPlayer.maeCognomenHighestPercentProgress[i]).miLegitimacy), 
+                                            buildCognomenLinkVariable(pBetterAIPlayer.maeCognomenHighestPercentProgress[i], pCharacter, bAddLinkColor: false, pCharacter.getGender()), 
+                                            TEXTVAR(pBetterAIPlayer.maiHighestPercentTotal[i] - pBetterAIPlayer.maiHighestPercentMissing[i]), TEXTVAR(pBetterAIPlayer.maiHighestPercentTotal[i]));
+                                    }
+                                }
+                            }
+                        }
+                        //the rest here is not new, conditionals are just slightly restructured 
+                        else if (infos().cognomen(eCognomen).miMinValue > 0)
+                        {
+                            if (pCharacter != null)
+                            {
+
+                                subText.AddTEXT("TEXT_HELPTEXT_COGNOMEN_HELP_PROGRESS", TEXTVAR(iTotal), TEXTVAR(pCharacter.getCognomenMinValue(eCognomen)));
+                            }
+                            else
+                            {
+                                int iValue = infos().cognomen(eCognomen).miMinValue;
+                                if (pGame != null)
+                                {
+                                    iValue = infos().utils().modify(iValue, pGame.turnScale().miCognomenModifier);
+                                }
+                                subText.AddTEXT("TEXT_HELPTEXT_COGNOMEN_HELP_THRESHOLD", TEXTVAR(iValue));
+                            }
+                        }
+                    }
+                    //}
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                  END ###
+  ##############################################*/
+
+                    {
+                        TextType eDescription = infos().cognomen(eCognomen).meDescription;
+
+                        if (eDescription != TextType.NONE)
+                        {
+                            subText.AddTEXT(eDescription);
+                        }
+                    }
+
+                    if (subText.HasContent)
+                    {
+                        buildDividerText(builder);
+                        builder.Add(subText.ToTextVariable());
+                    }
+                }
+
+                return builder;
+            }
+        }
 
     }
 }

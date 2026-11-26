@@ -2549,7 +2549,6 @@ namespace BetterAI
                     }
                 }
 
-                //UnityEngine.Debug.Log("ClientUI.doWidgetAction - END BUILD_QUEUE");
 
                 return true;
             }
@@ -2719,13 +2718,10 @@ namespace BetterAI
 
                 updateUnitList();
 
-                //UnityEngine.Debug.Log("ClientUI.doWidgetAction - END UNIT_LIST_FILTER");
-
                 return true;
             }
             else
             {
-                //UnityEngine.Debug.Log("ClientUI.doWidgetAction - END start base");
                 return base.doWidgetAction(pWidget);
             }
         }

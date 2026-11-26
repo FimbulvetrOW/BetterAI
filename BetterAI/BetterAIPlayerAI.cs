@@ -918,7 +918,7 @@ namespace BetterAI
                 return iValue;
             }
 /*####### Better Old World AI - Base DLL #######
-  ### AI: City Yield Values              END ###
+  ### City Yields                        END ###
   ##############################################*/
 
 /*####### Better Old World AI - Base DLL #######
@@ -1151,7 +1151,9 @@ namespace BetterAI
 
                 return iValue;
             }
-
+/*####### Better Old World AI - Base DLL #######
+  ### Alternative GV bonuses             END ###
+  ##############################################*/
 
             //lines 7140-7162
             protected override void doBuyTilePlanning()
@@ -1364,7 +1366,6 @@ namespace BetterAI
 
                 return (pBestTile, iBestValue);
             }
-
 
 
             //lines 6951-6973
@@ -5743,9 +5744,6 @@ namespace BetterAI
                         iPlayerValue /= 2;
                     }
                 }
-/*####### Better Old World AI - Base DLL #######
-  ### Additional fields for Courtiers    END ###
-  ##############################################*/
 
                 return iPlayerValue + base.bonusValue(eBonus, ref zParameters);
             }
@@ -6024,18 +6022,63 @@ namespace BetterAI
                         }
                     }
                 }
-
-                foreach (ProjectType eProject in pInfoEffectCity.maeVoidTechPrereqProject)
+                
+/*####### Better Old World AI - Base DLL #######
+  ### Better Project Unlock Evaluation START ###
+  ##############################################*/
+                //foreach (ProjectType eProject in effectCity.maeVoidTechPrereqProject)
+                //{
+                //    TechType ePrereq = infos.project(eProject).meTechPrereq;
+                //    if (ePrereq != TechType.NONE && !player.isTechAcquired(ePrereq))
+                //    {
+                //        if (pCity.isVoidProjectTechPrereqUnlock(eProject) != pCity.isVoidProjectTechPrereqUnlock(eProject, iExtraCount))
+                //        {
+                //            iValue += yieldValue(infos.Globals.SCIENCE_YIELD) * infos.tech(ePrereq).miCost;
+                //        }
+                //    }
+                //}
+                using (var techPrereqVoidScoped = CollectionCache.GetDictionaryScoped<TechType, long>())
                 {
-                    TechType ePrereq = infos.project(eProject).meTechPrereq;
-                    if (ePrereq != TechType.NONE && !player.isTechAcquired(ePrereq))
+                    Dictionary<TechType, long> dTechValues = techPrereqVoidScoped.Value;
+
+                    foreach (ProjectType eProject in pInfoEffectCity.maeVoidTechPrereqProject)
                     {
-                        if (pCity.isVoidProjectTechPrereqUnlock(eProject) != pCity.isVoidProjectTechPrereqUnlock(eProject, iExtraCount))
+                        TechType ePrereq = infos.project(eProject).meTechPrereq;
+                        if (ePrereq != TechType.NONE && !player.isTechAcquired(ePrereq))
                         {
-                            iValue += yieldValue(infos.Globals.SCIENCE_YIELD) * infos.tech(ePrereq).miCost;
+                            if (pCity.isVoidProjectTechPrereqUnlock(eProject) != pCity.isVoidProjectTechPrereqUnlock(eProject, iExtraCount))
+                            {
+                                if (((BetterAICity)pCity).canBuildProject(eProject, bBuyGoods: true, bTestUnlock: false, bTestEnabled: false, bTestGoods: false))
+                                {
+                                    long iProjectValue = projectValue(eProject, pCity, bIncludeFinishBonus: true, bIncludeCost: true, bIncludeUnlock: true, bIncludeReplaced: true, bRemove: false);
+                                    if (dTechValues.ContainsKey(ePrereq))
+                                    {
+                                        dTechValues[ePrereq] += iProjectValue;
+                                    }
+                                    else
+                                    {
+                                        dTechValues.Add(ePrereq, iProjectValue);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    foreach ((TechType eVoidPrereqTech, long iProjectsValue) in dTechValues)
+                    {
+                        if (player.getTechResearching() == eVoidPrereqTech)
+                        {
+                            iValue += Math.Min(iProjectsValue, yieldValue(infos.Globals.SCIENCE_YIELD) * (player.getTechCostWhole(eVoidPrereqTech) - player.getTechProgress(eVoidPrereqTech)) * Constants.YIELDS_MULTIPLIER);
+                        }
+                        else
+                        {
+                            iValue += iProjectsValue; //assuming that remaining science cost would always be higher than project values
                         }
                     }
                 }
+/*####### Better Old World AI - Base DLL #######
+  ### Better Project Unlock Evaluation   END ###
+  ##############################################*/
 
                 for (UnitTraitType eLoopUnitTrait = 0; eLoopUnitTrait < infos.unitTraitsNum(); eLoopUnitTrait++)
                 {
@@ -6532,14 +6575,21 @@ namespace BetterAI
                         {
                             if (!project.mbHidden)
                             {
-                                if (project.meTechPrereq != TechType.NONE && player.isProjectUnlocked(eLoopProject, pCity))
+/*####### Better Old World AI - Base DLL #######
+  ### Better Project Unlock Evaluation START ###
+  ##############################################*/
+                                //if (project.meTechPrereq != TechType.NONE && player.isProjectUnlocked(eLoopProject, pCity))
+                                if (player.isProjectUnlocked(eLoopProject, pCity))
                                 {
-                                    
                                     if (pCity.canBuildProject(eLoopProject, true, false, false))
                                     {
-                                        iValue += projectValue(eLoopProject, pCity, false, false, true, true, false);
+                                        //iValue += projectValue(eLoopProject, pCity, false, false, true, true, false);
+                                        iValue += projectValue(eLoopProject, pCity, bIncludeFinishBonus: true, bIncludeCost: true, bIncludeUnlock: true, bIncludeReplaced: true, bRemove: false);
                                     }
                                 }
+/*####### Better Old World AI - Base DLL #######
+  ### Better Project Unlock Evaluation   END ###
+  ##############################################*/
                             }
                         }
                     }
@@ -7258,6 +7308,16 @@ namespace BetterAI
 
                 return infos.utils().range(iPercent, 0, 100);
             }
+
+            //bugfix from Test branch
+            protected override void removeTileDanger(int iUnitID)
+            {
+                mpAICache.removeTileDanger(iUnitID);
+                mpAICache.removeTileHostileDanger(iUnitID);
+                mpAICache.removeTileDangerReachable(iUnitID);
+                mpAICache.clearLastSeenUnitState(iUnitID);
+            }
+
 
         }
     }

@@ -1108,7 +1108,7 @@ namespace BetterAI
         {
             //UnityEngine.Debug.Log("Tile.doImprovementFinished");
 
-            //START base.doImprovementFinished()
+            // base.doImprovementFinished()
             ImprovementClassType eImprovementClass = getImprovementClass();
             City pCityTerritory = cityTerritory();
 

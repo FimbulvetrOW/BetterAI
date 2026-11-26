@@ -1320,7 +1320,6 @@ namespace BetterAI
 
             return true;
         }
-        //base game code paste END
 
         //Hurry changes START
         //lines 6385-6427
@@ -1482,7 +1481,6 @@ namespace BetterAI
                 base.moveBuildQueue(iNewIndex, iOldIndex);
             }
         }
-        //Hurry changes END
 
 /*####### Better Old World AI - Base DLL #######
   ### City Biome                       START ###
@@ -1611,6 +1609,115 @@ namespace BetterAI
 
             return true;
         }
+
+        //public virtual bool canBuildProject(ProjectType eProject, bool bBuyGoods, bool bTestEnabled = true, bool bTestGoods = true)
+        //lines 10000-10103
+        public virtual bool canBuildProject(ProjectType eProject, bool bBuyGoods, bool bTestUnlock = true, bool bTestEnabled = true, bool bTestGoods = true)
+        {
+            if (!player().canEverBuildProject(eProject))
+            {
+                return false;
+            }
+
+            if (!canHaveProject(eProject, true, bTestEnabled))
+            {
+                return false;
+            }
+
+            if (!canHaveProjectCulture(eProject))
+            {
+                return false;
+            }
+
+            if (infos().project(eProject).mbUnique)
+            {
+                if (player().countCityBuildProject(eProject) > 0)
+                {
+                    return false;
+                }
+            }
+
+            if (bTestUnlock && !player().isProjectUnlocked(eProject, this))
+            {
+                return false;
+            }
+
+            if (infos().project(eProject).miMaxCount > 0)
+            {
+                if (infos().project(eProject).miMaxCount <= (getProjectCount(eProject) + countProjectBuilds(eProject)))
+                {
+                    return false;
+                }
+            }
+
+            if (infos().project(eProject).miExtraPopRequired > 0)
+            {
+                int projectCount = 0;
+
+                for (ProjectType eLoopProject = 0; eLoopProject < infos().projectsNum(); eLoopProject++)
+                {
+                    if (infos().project(eLoopProject).miExtraPopRequired > 0)
+                    {
+                        projectCount += getProjectCount(eLoopProject) + countProjectBuilds(eLoopProject);
+                    }
+                }
+
+                if (projectCount >= (getPopulation() + (infos().project(eProject).miExtraPopRequired - 1)) / infos().project(eProject).miExtraPopRequired)
+                {
+                    return false;
+                }
+            }
+
+            if (infos().project(eProject).mbRequiresFamilySeat)
+            {
+                if (!isFamilySeat())
+                {
+                    return false;
+                }
+            }
+
+            if (bTestEnabled)
+            {
+                if (infos().project(eProject).mbRequiresGovernor)
+                {
+                    if (!isGoverned())
+                    {
+                        return false;
+                    }
+                }
+
+                {
+                    CultureType eMinimumCulture = infos().project(eProject).meMinimumCulture;
+
+                    if (eMinimumCulture != CultureType.NONE)
+                    {
+                        if (getCulture() < eMinimumCulture)
+                        {
+                            return false;
+                        }
+                    }
+                }
+
+                if (bTestGoods)
+                {
+                    using (var costsScoped = CollectionCache.GetDictionaryScoped<YieldType, int>())
+                    {
+                        Dictionary<YieldType, int> dCosts = costsScoped.Value;
+
+                        player().getProjectYieldCost(eProject, this, dCosts);
+
+                        if (!player().canSpendYields(dCosts, bBuyGoods))
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+
+
 
 /*####### Better Old World AI - Base DLL #######
   ### Bonus adjacent Improvement       START ###

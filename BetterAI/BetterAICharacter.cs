@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Reflection;
+using System.Xml;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,26 @@ namespace BetterAI
 {
     public class BetterAICharacter : Character
     {
+
+
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                START ###
+  ##############################################*/
+        //this is all invisible to ClientUI
+        //public override void readGameXML(XmlNode pNode)
+        //{
+        //    base.readGameXML(pNode);
+        //
+        //    if (isLeader())
+        //    {
+        //        (player() as BetterAIPlayer)?.initCognomenProgress();
+        //    }
+        //}
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                  END ###
+  ##############################################*/
+
+        //lines 2928-2936
         public override TextVariable getAgeTextVariable()
         {
             //UnityEngine.Debug.Log("Character.getAgeTextVariable");
@@ -34,11 +55,9 @@ namespace BetterAI
 /*####### Better Old World AI - Base DLL #######
   ### Better TurnsLeftEstimate         START ###
   ##############################################*/
-            BetterAIPlayer pPlayer = (BetterAIPlayer)player();
-            if (pPlayer != null)
+            if (isAlive())
             {
-                BetterAIPlayer.BetterAIPlayerAI pPlayerAI = (BetterAIPlayer.BetterAIPlayerAI)pPlayer.AI;
-                if (pPlayerAI != null)
+                if (player()?.AI is BetterAIPlayer.BetterAIPlayerAI pPlayerAI) //null-check + assignment + cast
                 {
                     int iMaxAgeX10 = (10 * getAge()) + pPlayerAI.getTurnsLeftEstimateX10(this, bGeneral: false, bJob: false);
                     TextVariable maxAge = HelpText.buildValueTextVariable(iMaxAgeX10, 10, false);
@@ -52,6 +71,22 @@ namespace BetterAI
 
             return HelpText.TEXTVAR_TYPE("TEXT_HELPTEXT_CHARACTER_HELP_AGE", getAge());
         }
+
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                START ###
+  ##############################################*/
+        //this is all invisible to ClientUI
+        //lines 4913-4969
+        //public override void updateCognomen(bool bDisplayPopup = true)
+        //{
+        //    base.updateCognomen(bDisplayPopup);
+        //
+        //    Debug.Log("Cognomen Progress: Character.updateCognomen");
+        //    (player() as BetterAIPlayer)?.initCognomenProgress();
+        //}
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                  END ###
+  ##############################################*/
 
         //lines 4427-4438
         public override int getLegitimacy(int iIndex, int iNumLeaders)

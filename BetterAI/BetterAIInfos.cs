@@ -92,9 +92,9 @@ namespace BetterAI
                     item.ReadData(nodes, this, ctx);
                 }
 
-                /*####### Better Old World AI - Base DLL #######
-                  ### modmod fix                       START ###
-                  ##############################################*/
+/*####### Better Old World AI - Base DLL #######
+  ### modmod fix                       START ###
+  ##############################################*/
                 //make mod load order the only significant factor for change and append
                 //with this, you can -change, then a modmod can -append to that same item
 
@@ -127,9 +127,9 @@ namespace BetterAI
                 }
 
                 ctx.AppendLists = false;
-                /*####### Better Old World AI - Base DLL #######
-                  ### modmod fix                         END ###
-                  ##############################################*/
+/*####### Better Old World AI - Base DLL #######
+  ### modmod fix                         END ###
+  ##############################################*/
 
                 mModSettings.InfoValidator.EndReadValidation(validationNodes, item.GetFileName(), currentType, mTypeDictionary, mRemovedXMLTypes.Keys);
             }
@@ -807,7 +807,6 @@ namespace BetterAI
                 }
             }
 
-
             //for (MortalityType eLoopMortality = 0; eLoopMortality < mortalitiesNum(); eLoopMortality++)
             //{
             //    BetterAIInfoMortality pLoopInfoMortality = (BetterAIInfoMortality)mortality(eLoopMortality);
@@ -817,10 +816,6 @@ namespace BetterAI
             //        Debug.Log($"{i}: Life {pLoopInfoMortality.maiMaxAgeX10[i]}, General {pLoopInfoMortality.maiMaxAgeGeneralX10[i]} ");
             //    }
             //}
-
-
-
-
 
             HashSet<EffectPlayerType> previousUnlockers = new HashSet<EffectPlayerType>();
             for (EffectPlayerType eLoopEffectPlayer = 0; eLoopEffectPlayer < effectPlayersNum(); eLoopEffectPlayer++)
@@ -1691,6 +1686,8 @@ namespace BetterAI
         public int BAI_BUY_TILE_COST_ONE_ADJACENT_MODIFIER = 0;
         public int BAI_BUY_TILE_COST_TWO_ADJACENT_MODIFIER = 0;
         public int BAI_BUY_TILE_COST_THREE_ADJACENT_MODIFIER = 0;
+        public int BAI_NO_INVISIBLE_CHOP = 0;
+        public int BAI_NO_INVISIBLE_BUY = 0;
 
         public int AI_GROWTH_CITY_SPECIALIZATION_MODIFIER = 0;
         public int AI_CIVICS_CITY_SPECIALIZATION_MODIFIER = 0;
@@ -1765,6 +1762,8 @@ namespace BetterAI
             BAI_BUY_TILE_COST_ONE_ADJACENT_MODIFIER = infos.getGlobalInt("BAI_BUY_TILE_COST_ONE_ADJACENT_MODIFIER");
             BAI_BUY_TILE_COST_TWO_ADJACENT_MODIFIER = infos.getGlobalInt("BAI_BUY_TILE_COST_TWO_ADJACENT_MODIFIER");
             BAI_BUY_TILE_COST_THREE_ADJACENT_MODIFIER = infos.getGlobalInt("BAI_BUY_TILE_COST_THREE_ADJACENT_MODIFIER");
+            BAI_NO_INVISIBLE_CHOP = infos.getGlobalInt("BAI_NO_INVISIBLE_CHOP");
+            BAI_NO_INVISIBLE_BUY = infos.getGlobalInt("BAI_NO_INVISIBLE_BUY");
 
             AI_GROWTH_CITY_SPECIALIZATION_MODIFIER = infos.getGlobalAI("AI_GROWTH_CITY_SPECIALIZATION_MODIFIER");
             AI_CIVICS_CITY_SPECIALIZATION_MODIFIER = infos.getGlobalAI("AI_CIVICS_CITY_SPECIALIZATION_MODIFIER");

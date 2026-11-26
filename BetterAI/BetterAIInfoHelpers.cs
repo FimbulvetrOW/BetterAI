@@ -42,7 +42,7 @@ namespace BetterAI
             return false;
         }
 /*####### Better Old World AI - Base DLL #######
-  ### Does improvement spread borders  START ###
+  ### Does improvement spread borders    END ###
   ##############################################*/
 
 

@@ -23,6 +23,109 @@ namespace BetterAI
     {
 
 /*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                START ###
+  ##############################################*/
+        public const int iCognomenProgressTiers = 3;
+        //public bool mbIsCognomenProgressInitialized = false;
+        public readonly CognomenType[] maeCognomenLeastRemainingProgress = new CognomenType[iCognomenProgressTiers];  //cognomen with the lowest abolute score number missing
+        public readonly int[] maiLeastRemainingMissing = new int[iCognomenProgressTiers]; //how much is missing (score, absolute)
+        public readonly int[] maiLeastRemainingTotal = new int[iCognomenProgressTiers];   //total score required for cognomen
+        public readonly CognomenType[] maeCognomenHighestPercentProgress = new CognomenType[iCognomenProgressTiers];  //cognomen with the highest percentage of progress towards it
+        public readonly int[] maiHighestPercent = new int[iCognomenProgressTiers];        //percent progress towards cognomen
+        public readonly int[] maiHighestPercentMissing = new int[iCognomenProgressTiers]; //how much is missing (score, absolute)
+        public readonly int[] maiHighestPercentTotal = new int[iCognomenProgressTiers];   //total score required for cognomen
+
+
+        public void resetCognomenProgress()
+        {
+            //mbIsCognomenProgressInitialized = false;
+
+            for (int i = 0; i < iCognomenProgressTiers; i++)
+            {
+                maeCognomenLeastRemainingProgress[i] = CognomenType.NONE;
+                maiLeastRemainingMissing[i] = int.MaxValue;
+                maiLeastRemainingTotal[i] = 0;
+                maeCognomenHighestPercentProgress[i] = CognomenType.NONE;
+                maiHighestPercent[i] = 0;
+                maiHighestPercentMissing[i] = 0;
+                maiHighestPercentTotal[i] = 0;
+            }
+        }
+
+        public bool initCognomenProgress()
+        {
+            resetCognomenProgress();
+
+            bool bAnyCognomenProgress = false;
+
+            BetterAICharacter pBetterAILeader = leader() as BetterAICharacter;
+            if (pBetterAILeader != null)
+            {
+                int iCurrentLegitimacy = 0;
+                if (pBetterAILeader.hasCognomen())
+                {
+                    iCurrentLegitimacy = Math.Abs(pBetterAILeader.cognomen().miLegitimacy);
+                }
+
+                for (CognomenType eLoopCognomen = 0; eLoopCognomen < infos().cognomensNum(); eLoopCognomen++)
+                {
+                    InfoCognomen pLoopCognomenInfo = infos().cognomen(eLoopCognomen);
+                    if (game().isGameOption(infos().Globals.GAMEOPTION_ALLOW_BAD_COGNOMENS) || pLoopCognomenInfo.miLegitimacy > 0)
+                    {
+                        if (game().checkGameContent(eLoopCognomen))
+                        {
+                            int iLegitimacy = Math.Abs(pLoopCognomenInfo.miLegitimacy);
+                            if (iLegitimacy > iCurrentLegitimacy)
+                            {
+                                int iMinValue = pBetterAILeader.getCognomenMinValue(eLoopCognomen); //total
+                                if (iMinValue > 0)
+                                {
+                                    int iValue = 0; //progress towards total
+
+                                    for (StatType eLoopStat = 0; eLoopStat < infos().statsNum(); eLoopStat++)
+                                    {
+                                        iValue += (pBetterAILeader.getStat(eLoopStat) * pLoopCognomenInfo.maiStatValue[eLoopStat]);
+                                    }
+
+                                    //categorize and evaluate
+                                    int iExtraLegitimacy = iLegitimacy - iCurrentLegitimacy;
+                                    int iTier = Math.Min(iCognomenProgressTiers - 1, (iExtraLegitimacy - 1) / 10);
+                                    int iMissing = Math.Max(0, iMinValue - iValue);
+                                    int iPercent = (100 * iValue) / iMinValue;
+
+                                    if (iMissing < maiLeastRemainingMissing[iTier])
+                                    {
+                                        maeCognomenLeastRemainingProgress[iTier] = eLoopCognomen;
+                                        maiLeastRemainingMissing[iTier] = iMissing;
+                                        maiLeastRemainingTotal[iTier] = iMinValue;
+                                        bAnyCognomenProgress = true;
+                                    }
+
+                                    if (iPercent > maiHighestPercent[iTier])
+                                    {
+                                        maeCognomenHighestPercentProgress[iTier] = eLoopCognomen;
+                                        maiHighestPercent[iTier] = iPercent;
+                                        maiHighestPercentMissing[iTier] = iMissing;
+                                        maiHighestPercentTotal[iTier] = iMinValue;
+                                        bAnyCognomenProgress = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                //mbIsCognomenProgressInitialized = true;
+            }
+
+            return bAnyCognomenProgress;
+        }
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                  END ###
+  ##############################################*/
+
+
+/*####### Better Old World AI - Base DLL #######
   ### Don't defend free City Sites     START ###
   ##############################################*/
         protected virtual UnitType getCurrentFoundUnitType()
@@ -143,6 +246,22 @@ namespace BetterAI
 /*####### Better Old World AI - Base DLL #######
   ### Border Reveal                      END ###
   ##############################################*/
+
+        //bugfix, fixed differently on Test branch
+        public override void makeTechAcquired(TechType eIndex, bool bRecord, bool bReset = true)
+        {
+            base.makeTechAcquired(eIndex, bRecord, bReset: false);
+
+            if (bRecord)
+            {
+                recordTechPathHistory(eIndex);
+            }
+
+            if (bReset)
+            {
+                doTechsAvailable(bRedraw: true);
+            }
+        }
 
         //lines 8855-9323
         public override bool changeEffectPlayerCount(EffectPlayerType eIndex, int iChange, bool bCheckVictory)
@@ -594,7 +713,7 @@ namespace BetterAI
                         //    changeEffectPlayerCount(infos().effectPlayer(eIndex).meEffectPlayer, iChange);
                         //}
 /*####### Better Old World AI - Base DLL #######
-  ### Alternative GV bonuses           START ###
+  ### Alternative GV bonuses             END ###
   ###  EffectPlayer combinations             ###
   ##############################################*/
 
@@ -944,7 +1063,30 @@ namespace BetterAI
         }
 /*####### Better Old World AI - Base DLL #######
   ### Fix: Handling of Regents for           ###
-  ### legitimacy from former leaders   START ###
+  ### legitimacy from former leaders     END ###
+  ##############################################*/
+
+
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                START ###
+  ##############################################*/
+        //this is all invisible to ClientUI
+        //protected override void addLeader(int iNewValue)
+        //{
+        //    base.addLeader(iNewValue);
+        //
+        //    BetterAICharacter pNewLeader = leader() as BetterAICharacter;
+        //    if (pNewLeader != null)
+        //    {
+        //        initCognomenProgress();
+        //    }
+        //    else
+        //    {
+        //        resetCognomenProgress();
+        //    }
+        //}
+/*####### Better Old World AI - Base DLL #######
+  ### Cognomen Progress                  END ###
   ##############################################*/
 
 /*####### Better Old World AI - Base DLL #######

@@ -152,10 +152,36 @@ namespace BetterAI
 
         }
 
+        //bugfix from Test branch
+        public override int getFatigueLimit()
+        {
+            int iValue = info().miFatigue;
 
-/*####### Better Old World AI - Base DLL #######
-  ### Land Unit Water Movement         START ###
-  ##############################################*/
+            if (isTribe())
+            {
+                if (!tribe().mbNoFatigueBonus)
+                {
+                    iValue += game().tribeLevel().miFatigue;
+                }
+
+                Tribe pTribe = game().tribe(getTribe());
+                if (pTribe.hasPlayerAlly())
+                {
+                    iValue += pTribe.playerAlly().getTribeFatigueLimitChange();
+                }
+            }
+            else
+            {
+                iValue = Math.Max(infos().Globals.UNIT_MIN_BASE_FATIGUE, iValue);
+            }
+
+            return Math.Max(1, iValue + getFatigueExtra());
+        }
+
+
+        /*####### Better Old World AI - Base DLL #######
+          ### Land Unit Water Movement         START ###
+          ##############################################*/
         //this whole DirtyType and NetworkData part is still opague to me, so I'm hoping this works without
         //ToDo: do this with DirtyType and NetworkData
 
@@ -1400,7 +1426,7 @@ namespace BetterAI
             //if (pToTile.flankingAttack(pToUnit, pFromTile, eVisibilityTeam))
             if (((BetterAIInfoGlobals)infos().Globals).BAI_FLANKING_DISABLES_COUNTERATTACK > 0 && pToTile.flankingAttack(pToUnit, pFromTile, eVisibilityTeam))
 /*####### Better Old World AI - Base DLL #######
-  ### Flanking/Counterattack           START ###
+  ### Flanking/Counterattack             END ###
   ##############################################*/
             {
                 return false;
@@ -1552,6 +1578,32 @@ namespace BetterAI
 
             return false;
         }
+
+/*####### Better Old World AI - Base DLL #######
+  ### No chopping with invisible units START ###
+  ##############################################*/
+        //lines 13401-13432
+        public override bool canRemoveVegetation(Tile pTile, Player pActingPlayer, bool bTestEnabled = true, bool bTestImprovement = true, bool bTestOrders = true)
+        {
+            return base.canRemoveVegetation(pTile, pActingPlayer, bTestEnabled, bTestImprovement, bTestOrders) && (((BetterAIInfoGlobals)infos().Globals).BAI_NO_INVISIBLE_CHOP == 0
+                || (!isHiddenFrom() || pTile.isFriendly(getTeam(), getTribe())));
+        }
+/*####### Better Old World AI - Base DLL #######
+  ### No chopping with invisible units   END ###
+  ##############################################*/
+
+/*####### Better Old World AI - Base DLL #######
+  ### No tile buying with invisible units START#
+  ##############################################*/
+        //lines 13684-13710
+        public override bool canBuyTile(Tile pTile, City pCity, YieldType eYield, Player pActingPlayer, bool bTestEnabled = true)
+        {
+            return base.canBuyTile(pTile, pCity, eYield, pActingPlayer, bTestEnabled) && (((BetterAIInfoGlobals)infos().Globals).BAI_NO_INVISIBLE_BUY == 0
+                || (!isHiddenFrom() || pTile.isFriendly(getTeam(), getTribe())));
+        }
+/*####### Better Old World AI - Base DLL #######
+  ### No tile buying with invisible units END ##
+  ##############################################*/
 
     }
 }

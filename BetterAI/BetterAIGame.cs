@@ -460,5 +460,41 @@ namespace BetterAI
             }
         }
 
+        //lines 14408-14431
+        public override bool isEffectPlayerValid(EffectPlayerType eEffectPlayer)
+        {
+            //using var profileScope = new UnityProfileScope("Game.isEffectPlayerValid");
+
+            InfoEffectPlayer effectPlayerInfo = infos().effectPlayer(eEffectPlayer);
+
+            if (effectPlayerInfo.mbRemoveAllVegetation)
+            {
+                for (VegetationType eLoopVegetation = 0; eLoopVegetation < infos().vegetationNum(); eLoopVegetation++)
+                {
+                    InfoVegetation vegetationInfo = infos().vegetation(eLoopVegetation);
+
+                    if (vegetationInfo.mbRequiresUnlock)
+                    {
+                        //this way can fail if more than 1 type of vegetation with mbRequiresUnlock exists 
+
+                        //if (!mapHasVegetation(eLoopVegetation))
+                        //{
+                        //    return false;
+                        //}
+
+                        //better to do it the other way
+                        if (mapHasVegetation(eLoopVegetation))
+                        {
+                            return true;
+                        }
+
+                    }
+                }
+            }
+
+            //return true;
+            return false;
+        }
+
     }
 }

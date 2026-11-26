@@ -581,10 +581,62 @@ namespace BetterAI
                         }
                     }
 /*####### Better Old World AI - Base DLL #######
-  ### Let Civilian units buy tiles too START ###
+  ### Let Civilian units buy tiles too   END ###
   ##############################################*/
                     return false;
                 }
+
+
+                public override void addImprovementExpenses(bool bBestWorkerJobs)
+                {
+                    using (var unitsScoped = CollectionCache.GetHashSetScoped<int>())
+                    using (var tilesScoped = CollectionCache.GetHashSetScoped<int>())
+                    {
+                        foreach (TargetUnitValue val in maImproveUnitValues)
+                        {
+                            if (val.miValue > 0 && !tilesScoped.Value.Contains(val.miTargetID) && !unitsScoped.Value.Contains(val.miUnitID))
+                            {
+                                long iValue = val.miValue - val.miOrders * AI.yieldValue(Infos.Globals.ORDERS_YIELD);
+
+                                tilesScoped.Value.Add(val.miTargetID);
+                                if (bBestWorkerJobs)
+                                {
+                                    unitsScoped.Value.Add(val.miUnitID);
+                                }
+                                Tile pTile = Game.tile(val.miTargetID);
+                                if (pTile != null)
+                                {
+                                    ImprovementType eImprovement = (ImprovementType)val.miTargetData;
+                                    if (eImprovement != ImprovementType.NONE && eImprovement < Infos.improvementsNum())
+                                    {
+                                        if (eImprovement == pTile.getImprovement())
+                                        {
+                                            BAI_AI.mpAICache.addExpense(eImprovement, pTile, iValue, Game);
+                                        }
+                                        else
+                                        {
+                                            if (Infos.improvement(eImprovement).mbWonder && !BAI_AI.player.canStartImprovementOnTile(pTile, eImprovement, bBuyGoods: true, bTestGoods: true, bTestEnabled: true, bTestTerritory: true, bTestTech: true, bTestAdjacent: true, bTestReligion: true))
+                                            {
+
+/*####### Better Old World AI - Base DLL #######
+  ### More value to planned Wonders    START ###
+  ##############################################*/
+                                                //iValue /= 10;
+                                                //value of a wonder that can't be built immediately can never be lower than: 1. half its original value, and 2. its value without the 2 VP (this assumes that wonders all give 2 VP, as in base game)
+                                                iValue = Math.Max(iValue/2, iValue - (2 * BAI_AI.AI_VP_VALUE));
+/*####### Better Old World AI - Base DLL #######
+  ### More value to planned Wonders      END ###
+  ##############################################*/
+                                            }
+                                            BAI_AI.mpAICache.addExpense(eImprovement, pTile, iValue / Math.Max(2, Infos.improvement(eImprovement).miBuildTurns), Game);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
 
             }
         }
