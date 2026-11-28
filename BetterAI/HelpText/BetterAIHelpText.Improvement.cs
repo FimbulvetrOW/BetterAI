@@ -14,6 +14,338 @@ namespace BetterAI
     public partial class BetterAIHelpText : HelpText
     {
 
+        //lines 1875-2194
+        //protected virtual TextBuilder buildImprovementPotentialBonuses(TextBuilder builder, ImprovementType eImprovement, Tile pTile, ClientManager pManager, bool bEncyclopedia)
+        protected virtual TextBuilder buildImprovementPotentialBonusesNoResources(TextBuilder builder, ImprovementType eImprovement, Tile pTile, ClientManager pManager, bool bEncyclopedia)
+        {
+            using (var effectListScoped = CollectionCache.GetListScoped<EffectCityType>())
+            {
+                Game pGame = pManager.GameClient;
+
+                Player pPlayer = ((pTile != null) ? pTile.owner() : null);
+
+                Player pActivePlayer = pManager.activePlayer();
+                if (pPlayer == null)
+                {
+                    pPlayer = pActivePlayer;
+                }
+
+                City pCityTerritory = ((pTile != null) ? pTile.cityTerritory() : null);
+
+                ImprovementClassType eImprovementClass = infos().improvement(eImprovement).meClass;
+                ReligionType eReligionPrereq = infos().improvement(eImprovement).meReligionPrereq;
+
+                getImprovementEffectCityList(eImprovement, pManager, effectListScoped.Value);
+
+                using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
+                {
+                    using (subText.BeginScope(TextBuilder.ScopeType.BULLET))
+                    {
+
+/*####### Better Old World AI - Base DLL #######
+  ### Potentials without Resources     START ###
+  ##############################################*/
+/*
+                        if (eImprovementClass != ImprovementClassType.NONE)
+                        {
+                            if (pTile == null)
+                            {
+                                for (ResourceType eLoopResource = 0; eLoopResource < infos().resourcesNum(); eLoopResource++)
+                                {
+                                    if (!isContentEnabled(infos().resource(eLoopResource).meGameContentRequired))
+                                    {
+                                        continue;
+                                    }
+
+                                    using (subText.BeginScope(TextBuilder.ScopeType.COMMA, surroundingText: buildColonSpaceOne(buildResourceLinkVariable(eLoopResource), null))) // arg1 for buildColonSpaceOne will be filled with list
+                                    {
+                                        for (YieldType eLoopYield = 0; eLoopYield < infos().yieldsNum(); eLoopYield++)
+                                        {
+                                            int iValue = 0;
+                                            infos().Helpers.yieldOutputResource(eImprovementClass, eLoopYield, eLoopResource, ref iValue);
+                                            if (iValue != 0)
+                                            {
+                                                subText.Add(buildYieldValueIconLinkVariable(eLoopYield, iValue, iMultiplier: Constants.YIELDS_MULTIPLIER));
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+*/
+/*####### Better Old World AI - Base DLL #######
+  ### Potentials without Resources       END ###
+  ##############################################*/
+                        using (var cityListScoped = CollectionCache.GetListScoped<(City, Character, int)>())
+                        {
+                            if (pCityTerritory != null)
+                            {
+                                cityListScoped.Value.Add((pCityTerritory, pCityTerritory.governor(), 1));
+                            }
+
+                            foreach (EffectCityType eEffectCity in effectListScoped.Value)
+                            {
+                                buildEffectCityHelpYieldsPotential(subText, eEffectCity, pGame, cityListScoped.Value, pActivePlayer, bSkipImpossible: !bEncyclopedia, bShowTotal: false, bSkipZero: !bEncyclopedia, bSkipNonZero: false);
+                            }
+                        }
+
+                        for (EffectCityType eLoopEffectCity = 0; eLoopEffectCity < mInfos.effectCitiesNum(); eLoopEffectCity++)
+                        {
+                            if ((infos().effectCity(eLoopEffectCity).maaiImprovementYield.Count > 0) || (infos().effectCity(eLoopEffectCity).maaiImprovementClassYield.Count > 0))
+                            {
+                                if (!isSourceContentEnabled(eLoopEffectCity, pGame))
+                                {
+                                    continue;
+                                }
+                                CommaListVariableGenerator yieldsList = new CommaListVariableGenerator(CommaListVariableGenerator.ListType.NONE, TextManager);
+
+                                for (YieldType eLoopYield = 0; eLoopYield < infos().yieldsNum(); eLoopYield++)
+                                {
+                                    int iValue = infos().effectCity(eLoopEffectCity).maaiImprovementYield[eImprovement, eLoopYield];
+                                    if (eImprovementClass != ImprovementClassType.NONE)
+                                    {
+                                        iValue += infos().effectCity(eLoopEffectCity).maaiImprovementClassYield[eImprovementClass, eLoopYield];
+                                    }
+                                    if (iValue != 0)
+                                    {
+                                        if (bEncyclopedia || (pActivePlayer == null || pActivePlayer.canEverHaveEffectCity(eLoopEffectCity)))
+                                        {
+                                            yieldsList.AddItem(buildYieldValueIconLinkVariable(eLoopYield, iValue, iMultiplier: Constants.YIELDS_MULTIPLIER));
+                                        }
+                                    }
+                                }
+
+                                if (yieldsList.Count > 0)
+                                {
+                                    subText.AddTEXT("TEXT_HELPTEXT_EFFECT_CITY_HELP_YIELDS_EFFECT_CITY_YIELD_RATE", buildEffectCitySourceLinkVariable(eLoopEffectCity, pCityTerritory, pCityTerritory?.governor(), pGame, pActivePlayer), yieldsList.Finalize(), TEXTVAR(false), TEXTVAR(!(infos().effectCity(eLoopEffectCity).mbSingle)));
+                                }
+                            }
+                        }
+
+                        for (EffectCityType eLoopEffectCity = 0; eLoopEffectCity < mInfos.effectCitiesNum(); eLoopEffectCity++)
+                        {
+                            if ((infos().effectCity(eLoopEffectCity).maiImprovementModifier.Count > 0) || (infos().effectCity(eLoopEffectCity).maiImprovementClassModifier.Count > 0))
+                            {
+                                if ((infos().effectCity(eLoopEffectCity).meSourceLaw != LawType.NONE) ||
+                                    (infos().effectCity(eLoopEffectCity).meSourceImprovement != ImprovementType.NONE) ||
+                                    (infos().effectCity(eLoopEffectCity).meSourceImprovementClass != ImprovementClassType.NONE))
+                                {
+                                    ImprovementType eSourceImprovement = infos().effectCity(eLoopEffectCity).meSourceImprovement;
+                                    if (eSourceImprovement != ImprovementType.NONE && !infos().modSettings().App.CheckContentOwnership(infos().improvement(eSourceImprovement).meGameContentRequired, infos(), null))
+                                    {
+                                        continue;
+                                    }
+                                    int iValue = infos().effectCity(eLoopEffectCity).maiImprovementModifier[eImprovement];
+                                    if (eImprovementClass != ImprovementClassType.NONE)
+                                    {
+                                        iValue += infos().effectCity(eLoopEffectCity).maiImprovementClassModifier[eImprovementClass];
+                                    }
+                                    if (iValue != 0)
+                                    {
+                                        if (bEncyclopedia || (pActivePlayer == null || pActivePlayer.canEverHaveEffectCity(eLoopEffectCity)))
+                                        {
+                                            subText.AddTEXT("TEXT_HELPTEXT_EFFECT_CITY_HELP_YIELDS_EFFECT_CITY_YIELD_MODIFIER", buildEffectCitySourceLinkVariable(eLoopEffectCity, pCityTerritory, pCityTerritory?.governor(), pGame, pActivePlayer), buildSignedTextVariable(iValue, true), TEXTVAR(!(infos().effectCity(eLoopEffectCity).mbSingle)));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (eImprovementClass != ImprovementClassType.NONE)
+                        {
+                            if (eReligionPrereq != ReligionType.NONE)
+                            {
+                                for (TheologyType eLoopTheology = 0; eLoopTheology < infos().theologiesNum(); eLoopTheology++)
+                                {
+                                    if (infos().improvementClass(eImprovementClass).maeTheologyCityEffect[eLoopTheology] != EffectCityType.NONE)
+                                    {
+                                        using (TextBuilder effectCityText = TextBuilder.GetTextBuilder(TextManager))
+                                        {
+                                            using (effectCityText.BeginScope(TextBuilder.ScopeType.COMMA))
+                                            {
+                                                buildEffectCityHelp(effectCityText, infos().improvementClass(eImprovementClass).maeTheologyCityEffect[eLoopTheology], pGame, pPlayer, pActivePlayer, bSkipImpossible: !bEncyclopedia, bShowTotal: true, bSkipZero: !bEncyclopedia);
+                                            }
+                                            if (effectCityText.HasContent)
+                                            {
+                                                subText.AddTEXT("TEXT_HELPTEXT_ENTRY_COLON_SPACE_ONE", buildTheologyLinkVariable(eLoopTheology, eReligionPrereq, pPlayer), effectCityText.ToTextVariable());
+                                            }
+                                        }
+                                    }
+
+                                    if (infos().improvementClass(eImprovementClass).maaiTheologyYieldOutput.Count > 0)
+                                    {
+                                        using (TextBuilder theologyYieldText = TextBuilder.GetTextBuilder(TextManager))
+                                        {
+                                            using (theologyYieldText.BeginScope(TextBuilder.ScopeType.COMMA))
+                                            {
+                                                for (YieldType eLoopYield = 0; eLoopYield < infos().yieldsNum(); eLoopYield++)
+                                                {
+                                                    int iValue = infos().improvementClass(eImprovementClass).maaiTheologyYieldOutput[eLoopTheology, eLoopYield];
+                                                    if (iValue != 0)
+                                                    {
+                                                        theologyYieldText.Add(buildYieldValueIconLinkVariable(eLoopYield, iValue, iMultiplier: Constants.YIELDS_MULTIPLIER));
+                                                    }
+                                                }
+                                            }
+                                            if (theologyYieldText.HasContent)
+                                            {
+                                                subText.AddTEXT("TEXT_HELPTEXT_ENTRY_COLON_SPACE_ONE", buildTheologyLinkVariable(eLoopTheology, eReligionPrereq, pPlayer), theologyYieldText.ToTextVariable());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        using (var hashSetScope = CollectionCache.GetHashSetScoped<ImprovementType>())
+                        {
+                            HashSet<ImprovementType> seImprovementsAdded = hashSetScope.Value;
+                            for (ImprovementType eLoopImprovement = 0; eLoopImprovement < infos().improvementsNum(); eLoopImprovement++)
+                            {
+                                if (!(seImprovementsAdded.Contains(eLoopImprovement)))
+                                {
+                                    if (((pPlayer != null) ? pPlayer.isNationImprovement(eLoopImprovement) : true) && infos().improvement(eLoopImprovement).mbBuild && isContentEnabled(infos().improvement(eLoopImprovement).meGameContentRequired, pGame))
+                                    {
+                                        int iValue = infos().improvement(eLoopImprovement).maiAdjacentImprovementModifier[eImprovement];
+                                        if (iValue != 0)
+                                        {
+                                            using (subText.BeginScope(TextBuilder.ScopeType.COMMA_AND, surroundingText: TEXTVAR_TYPE("TEXT_HELPTEXT_IMPROVEMENT_HELP_PER_ADJACENT_IMPROVEMENT_MODIFIER", buildSignedTextVariable(iValue, true))))
+                                            {
+                                                subText.Add(buildImprovementLinkVariable(eLoopImprovement, pGame));
+                                                seImprovementsAdded.Add(eLoopImprovement);
+
+                                                for (ImprovementType eOtherImprovement = 0; eOtherImprovement < infos().improvementsNum(); eOtherImprovement++)
+                                                {
+                                                    if (eOtherImprovement != eLoopImprovement)
+                                                    {
+                                                        if (((pPlayer != null) ? pPlayer.isNationImprovement(eOtherImprovement) : true) && infos().improvement(eOtherImprovement).mbBuild && isContentEnabled(infos().improvement(eOtherImprovement).meGameContentRequired, pGame))
+                                                        {
+                                                            if (infos().improvement(eOtherImprovement).maiAdjacentImprovementModifier[eImprovement] == iValue)
+                                                            {
+                                                                subText.Add(buildImprovementLinkVariable(eOtherImprovement, pGame));
+                                                                seImprovementsAdded.Add(eOtherImprovement);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (eImprovementClass != ImprovementClassType.NONE)
+                        {
+                            using (var hashSetScope = CollectionCache.GetHashSetScoped<ImprovementType>())
+                            {
+                                HashSet<ImprovementType> seImprovementsAdded = hashSetScope.Value;
+                                for (ImprovementType eLoopImprovement = 0; eLoopImprovement < infos().improvementsNum(); eLoopImprovement++)
+                                {
+                                    if (!(seImprovementsAdded.Contains(eLoopImprovement)))
+                                    {
+                                        if (((pPlayer != null) ? pPlayer.isNationImprovement(eLoopImprovement) : true) && infos().improvement(eLoopImprovement).mbBuild && isContentEnabled(infos().improvement(eLoopImprovement).meGameContentRequired, pGame))
+                                        {
+                                            int iValue = infos().improvement(eLoopImprovement).maiAdjacentImprovementClassModifier[eImprovementClass];
+                                            if (iValue != 0)
+                                            {
+                                                using (subText.BeginScope(TextBuilder.ScopeType.COMMA_AND, surroundingText: TEXTVAR_TYPE("TEXT_HELPTEXT_IMPROVEMENT_HELP_PER_ADJACENT_IMPROVEMENT_MODIFIER", buildSignedTextVariable(iValue, true))))
+                                                {
+                                                    subText.Add(buildImprovementLinkVariable(eLoopImprovement, pGame));
+                                                    seImprovementsAdded.Add(eLoopImprovement);
+
+                                                    for (ImprovementType eOtherImprovement = 0; eOtherImprovement < infos().improvementsNum(); eOtherImprovement++)
+                                                    {
+                                                        if (eOtherImprovement != eLoopImprovement)
+                                                        {
+                                                            if (((pPlayer != null) ? pPlayer.isNationImprovement(eOtherImprovement) : true) && infos().improvement(eOtherImprovement).mbBuild && isContentEnabled(infos().improvement(eOtherImprovement).meGameContentRequired, pGame))
+                                                            {
+                                                                if (infos().improvement(eOtherImprovement).maiAdjacentImprovementClassModifier[eImprovementClass] == iValue)
+                                                                {
+                                                                    subText.Add(buildImprovementLinkVariable(eOtherImprovement, pGame));
+                                                                    seImprovementsAdded.Add(eOtherImprovement);
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            using (var hashSetScope = CollectionCache.GetHashSetScoped<ImprovementClassType>())
+                            {
+                                HashSet<ImprovementClassType> seImprovementClassessAdded = hashSetScope.Value;
+                                for (ImprovementClassType eLoopImprovementClass = 0; eLoopImprovementClass < infos().improvementClassesNum(); eLoopImprovementClass++)
+                                {
+                                    if (!(seImprovementClassessAdded.Contains(eLoopImprovementClass)))
+                                    {
+                                        int iValue = infos().improvementClass(eLoopImprovementClass).maiAdjacentImprovementClassModifier[eImprovementClass];
+                                        if (iValue != 0)
+                                        {
+                                            using (subText.BeginScope(TextBuilder.ScopeType.COMMA_AND, surroundingText: TEXTVAR_TYPE("TEXT_HELPTEXT_IMPROVEMENT_HELP_PER_ADJACENT_IMPROVEMENT_CLASS_MODIFIER", buildSignedTextVariable(iValue, true))))
+                                            {
+                                                subText.Add(buildImprovementClassLinkVariable(eLoopImprovementClass));
+                                                seImprovementClassessAdded.Add(eLoopImprovementClass);
+
+                                                for (ImprovementClassType eOtherImprovementClass = 0; eOtherImprovementClass < infos().improvementClassesNum(); eOtherImprovementClass++)
+                                                {
+                                                    if (eOtherImprovementClass != eLoopImprovementClass)
+                                                    {
+                                                        if (infos().improvementClass(eOtherImprovementClass).maiAdjacentImprovementClassModifier[eImprovementClass] == iValue)
+                                                        {
+                                                            subText.Add(buildImprovementClassLinkVariable(eOtherImprovementClass));
+                                                            seImprovementClassessAdded.Add(eOtherImprovementClass);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (infos().improvementClass(eImprovementClass).maeResourceCityEffect.Count > 0)
+                            {
+                                using (TextBuilder effectCityBuilder = TextBuilder.GetTextBuilder(TextManager))
+                                {
+                                    for (ResourceType eLoopResource = 0; eLoopResource < infos().resourcesNum(); eLoopResource++)
+                                    {
+                                        if (!isContentEnabled(infos().resource(eLoopResource).meGameContentRequired, pGame))
+                                        {
+                                            continue;
+                                        }
+
+                                        EffectCityType eLoopEffectCity = infos().improvementClass(eImprovementClass).maeResourceCityEffect[eLoopResource];
+                                        if (eLoopEffectCity != EffectCityType.NONE)
+                                        {
+                                            for (EffectCityType eOtherEffectCity = 0; eOtherEffectCity < infos().effectCitiesNum(); eOtherEffectCity++)
+                                            {
+                                                EffectCityType eEffectCity = infos().effectCity(eOtherEffectCity).maeEffectCityEffectCity[eLoopEffectCity];
+                                                if (eEffectCity != EffectCityType.NONE)
+                                                {
+                                                    effectCityBuilder.AddTEXT("TEXT_HELPTEXT_EFFECT_CITY_HELP_NO_YIELDS_EFFECT_CITY_EFFECT_CITY", buildEffectCityLinkVariable(eLoopEffectCity, pCityTerritory, pCityTerritory?.governor()), buildEffectCityLinkVariable(eEffectCity, pCityTerritory, pCityTerritory?.governor()));
+                                                    subText.Add(buildColonSpaceOne(buildEffectCityLinkVariable(eOtherEffectCity, pCityTerritory, pCityTerritory?.governor()), effectCityBuilder.ToTextVariable()));
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (subText.HasContent)
+                    {
+                        builder.Add(subText.ToTextVariable());
+                    }
+                }
+            }
+            return builder;
+        }
+
+
         //lines 2230-2822
         public override void buildImprovementRequiresHelp(List<TextVariable> lRequirements, ImprovementType eImprovement, Game pGame, Player pActivePlayer, Tile pTile, Unit pUnit = null, bool bUpgradeImprovement = false)
         {

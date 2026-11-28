@@ -263,45 +263,56 @@ namespace BetterAI
 
                         if (eEffectPlayer != EffectPlayerType.NONE)
                         {
-                            using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
+                            if (!bRelevantOnly || (pCharacter?.isLeader() ?? false))
                             {
-                                using (subText.BeginScope(TextBuilder.ScopeType.COMMA))
-                                {
-                                    Player pCharacterPlayer = pCharacter != null ? pCharacter.player() : null;
-                                    buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: true);
-                                }
+                                Player pCharacterPlayer = pCharacter?.player();
 
-                                if (subText.HasContent)
+                                if (bRelevantOnly)
                                 {
-                                    builder.AddTEXT("TEXT_HELPTEXT_TRAIT_LEADER", subText.ToTextVariable());
+                                    buildEffectPlayerHelp(builder, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                }
+                                else
+                                {
+                                    using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
+                                    {
+                                        using (subText.BeginScope(TextBuilder.ScopeType.COMMA))
+                                        {
+                                            buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                        }
+
+                                        if (subText.HasContent)
+                                        {
+                                            builder.AddTEXT("TEXT_HELPTEXT_TRAIT_LEADER", subText.ToTextVariable());
+                                        }
+                                    }
                                 }
                             }
 
-                            for (CouncilType eLoopCouncil = 0; eLoopCouncil < infos().councilsNum(); eLoopCouncil++)
+                            if (!bRelevantOnly)
                             {
-                                if (!(infos().council(eLoopCouncil).mbDisable))
+                                for (CouncilType eLoopCouncil = 0; eLoopCouncil < infos().councilsNum(); eLoopCouncil++)
                                 {
-                                    if (infos().council(eLoopCouncil).meEffectPlayerPrereq == eEffectPlayer)
+                                    if (!(infos().council(eLoopCouncil).mbDisable))
                                     {
-                                        builder.AddTEXT("TEXT_HELPTEXT_TECH_UNLOCKS_GENERIC", buildCouncilLinkVariable(eLoopCouncil));
+                                        if (infos().council(eLoopCouncil).meEffectPlayerPrereq == eEffectPlayer)
+                                        {
+                                            builder.AddTEXT("TEXT_HELPTEXT_TECH_UNLOCKS_COUNCIL", buildCouncilLinkVariable(eLoopCouncil));
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    //foreach ((CouncilType eCouncil, EffectPlayerType eEffectPlayer) in infos().trait(eTrait).maeCouncilEffectPlayer)
-                    foreach (KeyValuePair<CouncilType, EffectPlayerType> p in infos().trait(eTrait).maeCouncilEffectPlayer)
+                    foreach ((CouncilType eCouncil, EffectPlayerType eEffectPlayer) in infos().trait(eTrait).maeCouncilEffectPlayer)
                     {
-                        //if (!bRelevantOnly || (pCharacter != null && pCharacter.getCouncil() == eCouncil))
-                        if (!bRelevantOnly || (pCharacter != null && pCharacter.getCouncil() == p.Key))
+                        if (!bRelevantOnly || (pCharacter != null && pCharacter.getCouncil() == eCouncil))
                         {
                             Player pCharacterPlayer = pCharacter?.player();
 
                             if (bRelevantOnly)
                             {
-                                //buildEffectPlayerHelp(builder, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
-                                buildEffectPlayerHelp(builder, p.Value, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                buildEffectPlayerHelp(builder, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
                             }
                             else
                             {
@@ -309,14 +320,12 @@ namespace BetterAI
                                 {
                                     using (subText.BeginScope(TextBuilder.ScopeType.COMMA))
                                     {
-                                        //buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
-                                        buildEffectPlayerHelp(subText, p.Value, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                        buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
                                     }
 
                                     if (subText.HasContent)
                                     {
-                                        //builder.AddTEXT("TEXT_HELPTEXT_AS_LIST", buildCouncilLinkVariable(eCouncil), subText.ToTextVariable());
-                                        builder.AddTEXT("TEXT_HELPTEXT_AS_LIST", buildCouncilLinkVariable(p.Key), subText.ToTextVariable());
+                                        builder.AddTEXT("TEXT_HELPTEXT_AS_LIST", buildCouncilLinkVariable(eCouncil), subText.ToTextVariable());
                                     }
                                 }
                             }
@@ -335,19 +344,27 @@ namespace BetterAI
                                 if (pGame != null ? pGame.checkGameContent(eLoopJob) : App.CheckContentOwnership(infos().job(eLoopJob).meGameContentRequired, infos(), null))
                                 {
                                     EffectPlayerType eEffectPlayer = pInfoTrait.maeJobEffectPlayer[eLoopJob];
-                                    if (eEffectPlayer != EffectPlayerType.NONE)
+                                    if (eEffectPlayer != EffectPlayerType.NONE && (!bRelevantOnly || (pCharacter != null && pCharacter.getJob() == eLoopJob)))
                                     {
-                                        using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
-                                        {
-                                            using (subText.BeginScope(TextBuilder.ScopeType.COMMA))
-                                            {
-                                                Player pCharacterPlayer = pCharacter != null ? pCharacter.player() : null;
-                                                buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: true);
-                                            }
+                                        Player pCharacterPlayer = pCharacter?.player();
 
-                                            if (subText.HasContent)
+                                        if (bRelevantOnly)
+                                        {
+                                            buildEffectPlayerHelp(builder, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                        }
+                                        else
+                                        {
+                                            using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
                                             {
-                                                builder.AddTEXT("TEXT_HELPTEXT_TRAIT_JOB", buildJobLinkVariable(eLoopJob, pCharacter), subText.ToTextVariable());
+                                                using (subText.BeginScope(TextBuilder.ScopeType.COMMA))
+                                                {
+                                                    buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                                }
+
+                                                if (subText.HasContent)
+                                                {
+                                                    builder.AddTEXT("TEXT_HELPTEXT_TRAIT_JOB", buildJobLinkVariable(eLoopJob, pCharacter), subText.ToTextVariable());
+                                                }
                                             }
                                         }
                                     }
@@ -361,25 +378,28 @@ namespace BetterAI
                             for (TraitType eLoopTrait = 0; eLoopTrait < infos().traitsNum(); eLoopTrait++)
                             {
                                 EffectPlayerType eEffectPlayer = pInfoTrait.maeTraitEffectPlayer[eLoopTrait];
-                                if (eEffectPlayer == EffectPlayerType.NONE)
-                                {
-                                    BetterAIInfoTrait pLoopInfoTrait = (BetterAIInfoTrait)infos().trait(eLoopTrait);
-                                    eEffectPlayer = pLoopInfoTrait.maeTraitEffectPlayer[eTrait];
-                                }
 
-                                if (eEffectPlayer != EffectPlayerType.NONE)
+                                if (eEffectPlayer != EffectPlayerType.NONE && (!bRelevantOnly || (pCharacter != null && pCharacter.isTrait(eLoopTrait))))
                                 {
-                                    using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
+                                    Player pCharacterPlayer = pCharacter?.player();
+
+                                    if (bRelevantOnly)
                                     {
-                                        using (subText.BeginScope(TextBuilder.ScopeType.COMMA))
+                                        buildEffectPlayerHelp(builder, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                    }
+                                    else
+                                    {
+                                        using (TextBuilder subText = TextBuilder.GetTextBuilder(TextManager))
                                         {
-                                            Player pCharacterPlayer = pCharacter != null ? pCharacter.player() : null;
-                                            buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: true);
-                                        }
+                                            using (subText.BeginScope(TextBuilder.ScopeType.COMMA))
+                                            {
+                                                buildEffectPlayerHelp(subText, eEffectPlayer, pGame, pCharacterPlayer, pActivePlayer, bShowTotal: bShowYieldTotals);
+                                            }
 
-                                        if (subText.HasContent)
-                                        {
-                                            builder.AddTEXT("TEXT_HELPTEXT_TRAIT_TRAIT", buildTraitLinkVariable(eLoopTrait, pCharacter), subText.ToTextVariable());
+                                            if (subText.HasContent)
+                                            {
+                                                builder.AddTEXT("TEXT_HELPTEXT_TRAIT_TRAIT", buildTraitLinkVariable(eLoopTrait, pCharacter), subText.ToTextVariable());
+                                            }
                                         }
                                     }
                                 }
@@ -1002,25 +1022,23 @@ namespace BetterAI
                                 }
                             }
 
+                            using (TextBuilder ratingText = TextBuilder.GetTextBuilder(TextManager))
                             {
-                                using (TextBuilder ratingText = TextBuilder.GetTextBuilder(TextManager))
+                                for (RatingType eLoopRating = 0; eLoopRating < infos().ratingsNum(); eLoopRating++)
                                 {
-                                    for (RatingType eLoopRating = 0; eLoopRating < infos().ratingsNum(); eLoopRating++)
+                                    int iValue = infos().trait(eTrait).maiRatingFallback[eLoopRating];
+                                    if (iValue != 0)
                                     {
-                                        int iValue = infos().trait(eTrait).maiRatingFallback[eLoopRating];
-                                        if (iValue != 0)
-                                        {
-                                            TextVariable ratingValueText = TEXTVAR_TYPE("TEXT_HELPTEXT_CONCAT_SPACE_TWO", buildSignedTextVariable(iValue), buildRatingLinkVariable(eLoopRating, true));
-                                            ratingText.Add(ratingValueText);
-                                        }
+                                        TextVariable ratingValueText = TEXTVAR_TYPE("TEXT_HELPTEXT_CONCAT_SPACE_TWO", buildSignedTextVariable(iValue), buildRatingLinkVariable(eLoopRating, true));
+                                        ratingText.Add(ratingValueText);
                                     }
+                                }
 
-                                    if (ratingText.HasContent)
+                                if (ratingText.HasContent)
+                                {
+                                    using (subText.BeginScope(TextBuilder.ScopeType.COMMA, surroundingText: TEXTVAR_TYPE("TEXT_HELPTEXT_RATING_FALLBACK_LIST")))
                                     {
-                                        using (subText.BeginScope(TextBuilder.ScopeType.COMMA, surroundingText: TEXTVAR_TYPE("TEXT_HELPTEXT_RATING_FALLBACK_LIST")))
-                                        {
-                                            subText.Add(ratingText.ToTextVariable());
-                                        }
+                                        subText.Add(ratingText.ToTextVariable());
                                     }
                                 }
                             }
