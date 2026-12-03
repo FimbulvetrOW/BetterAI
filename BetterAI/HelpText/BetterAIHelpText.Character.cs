@@ -1107,38 +1107,7 @@ namespace BetterAI
 
                             if (pGame != null)
                             {
-                                using (subText.BeginScope(TextBuilder.ScopeType.INDENTED_BULLET, insertBeforeScopeText: TEXTVAR_TYPE("TEXT_HELPTEXT_NOTABLE_CHARACTERS")))
-                                {
-                                    using (var hashSetScope = CollectionCache.GetHashSetScoped<Character>())
-                                    using (var charListScoped = CollectionCache.GetListScoped<Character>())
-                                    {
-                                        HashSet<Character> spCharactersAdded = hashSetScope.Value;
-
-                                        pGame.getActiveCharacters(charListScoped.Value);
-
-                                        for (int iPass = 0; iPass < InfoHelpers.NOTABLE_CHARACTER_PASSES; iPass++)
-                                        {
-                                            foreach (Character pLoopCharacter in charListScoped.Value)
-                                            {
-                                                if (!(spCharactersAdded.Contains(pLoopCharacter)))
-                                                {
-                                                    if (pLoopCharacter.hasContact(pActivePlayer.getTeam()))
-                                                    {
-                                                        if (infos().Helpers.isNotableCharacter(pLoopCharacter, iPass, pActivePlayer))
-                                                        {
-                                                            if (pLoopCharacter.isTrait(eTrait))
-                                                            {
-                                                                subText.Add(buildCharacterLinkVariable(pLoopCharacter, pActivePlayer));
-                                                            }
-
-                                                            spCharactersAdded.Add(pLoopCharacter);
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                subText.Add(buildTraitCharactersLinkVariable(eTrait, pActivePlayer));
                             }
                         }
 

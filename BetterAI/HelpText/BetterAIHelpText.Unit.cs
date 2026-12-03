@@ -77,7 +77,6 @@ namespace BetterAI
                 if (bName)
                 {
                     builder.Add(buildTitleVariable(buildUnitNameVariable(eUnit, pGame)));
-
                     buildUnitTraitsHelp(builder, eUnit);
                 }
 
@@ -557,11 +556,18 @@ namespace BetterAI
                         }
                         foreach (UnitType eLoopUnit in seUpgrades)
                         {
-                            builder.Add(buildUnitTypeLinkVariable(eLoopUnit, pGame, null, pCity, eTribe));
+                            if (isContentEnabled(infos().unit(eLoopUnit).meGameContentRequired, pGame))
+                            {
+                                builder.Add(buildUnitTypeLinkVariable(eLoopUnit, pGame, null, pCity, eTribe));
+                            }
                         }
                     }
                 }
 
+                if (infos().unit(eUnit).meUpgradeTechPrereq != TechType.NONE)
+                {
+                    builder.AddTEXT("TEXT_HELPTEXT_WIDGET_UPGRADE_UNIT_TECH_TO_UPGRADE", buildTechLinkVariable(infos().unit(eUnit).meUpgradeTechPrereq, pPlayer));
+                }
 
                 if (infos().unit(eUnit).mltModVariables.Count > 0)
                 {

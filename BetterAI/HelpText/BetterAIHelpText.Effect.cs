@@ -903,7 +903,7 @@ namespace BetterAI
                     {
                         if (infos().tech(eLoopTech).meEffectPlayerPrereq == eEffectPlayer)
                         {
-                            builder.AddTEXT("TEXT_HELPTEXT_EFFECT_PLAYER_HELP_UNLOCKS_EFFECT", buildTechLinkVariable(eLoopTech));
+                            builder.AddTEXT("TEXT_HELPTEXT_EFFECT_PLAYER_HELP_UNLOCKS_EFFECT", buildTechLinkVariable(eLoopTech, pPlayer));
                         }
                     }
                 }

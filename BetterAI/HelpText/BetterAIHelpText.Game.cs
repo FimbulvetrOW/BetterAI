@@ -290,7 +290,7 @@ namespace BetterAI
                                     {
                                         if (pCityTerritory == null || !pCityTerritory.isVoidTechPrereqUnlock(eLoopImprovementClass))
                                         {
-                                            builder.AddWithParenthesis(buildWarningTextVariable(TEXTVAR_TYPE("TEXT_HELPTEXT_REQUIRES", buildTechLinkVariable(ePrereqTech))));
+                                            builder.AddWithParenthesis(buildWarningTextVariable(TEXTVAR_TYPE("TEXT_HELPTEXT_REQUIRES", buildTechLinkVariable(ePrereqTech, pPlayer))));
                                         }
                                     }
                                 }
@@ -912,7 +912,7 @@ namespace BetterAI
                                     using (buildWarningTextScope(builder))
                                     {
                                         //builder.AddTEXT("TEXT_HELPTEXT_REQUIRES", buildTechLinkVariable(eTechPrereq));
-                                        builder.AddTEXT("TEXT_HELPTEXT_CONCAT_SPACE_TWO", TEXTVAR_TYPE("TEXT_HELPTEXT_REQUIRES", buildTechLinkVariable(eTechPrereq)), 
+                                        builder.AddTEXT("TEXT_HELPTEXT_CONCAT_SPACE_TWO", TEXTVAR_TYPE("TEXT_HELPTEXT_REQUIRES", buildTechLinkVariable(eTechPrereq, pPlayer)), 
                                             TEXTVAR_TYPE("TEXT_HELPTEXT_ENCLOSED_PARENTHESIS", extraText));
                                     }
 
@@ -922,7 +922,7 @@ namespace BetterAI
                                 }
                                 else
                                 {
-                                    builder.AddTEXT("TEXT_HELPTEXT_REQUIRES", buildTechLinkVariable(eTechPrereq));
+                                    builder.AddTEXT("TEXT_HELPTEXT_REQUIRES", buildTechLinkVariable(eTechPrereq, pPlayer));
                                 }
                             }
 
