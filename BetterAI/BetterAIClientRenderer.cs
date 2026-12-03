@@ -192,6 +192,22 @@ namespace BetterAI
                         }
                     }
 
+                    {
+                        var tilesScoped = CollectionCache.GetListScoped<int>();
+                        List<int> aiTiles = tilesScoped.Value;
+                        ClientMgr.UI.getMapSearchResultTiles(aiTiles);
+
+                        if (aiTiles.Count > 0)
+                        {
+                            foreach (int iLoopTile in aiTiles)
+                            {
+                                Tile pLoopTile = Game.tileBoundary(iLoopTile);
+                                drawTileOverlay(iLoopTile, pLoopTile.getWorldPosition(), Color.green.SetAlpha(0.5f));
+                            }
+                            return;
+                        }
+                    }
+
                     //if (activeOverlay != MapOverlayType.NONE)
                     {
                         //switch (activeOverlay)

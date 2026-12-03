@@ -7309,15 +7309,6 @@ namespace BetterAI
                 return infos.utils().range(iPercent, 0, 100);
             }
 
-            //bugfix from Test branch
-            protected override void removeTileDanger(int iUnitID)
-            {
-                mpAICache.removeTileDanger(iUnitID);
-                mpAICache.removeTileHostileDanger(iUnitID);
-                mpAICache.removeTileDangerReachable(iUnitID);
-                mpAICache.clearLastSeenUnitState(iUnitID);
-            }
-
 
         }
     }

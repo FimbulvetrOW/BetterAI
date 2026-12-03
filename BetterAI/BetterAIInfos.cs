@@ -328,9 +328,19 @@ namespace BetterAI
         {
             //UnityEngine.Debug.Log("Infos.calculateDerivativeInfo - Start");
 
-/*####### Better Old World AI - Base DLL #######
-  ### Fix ZOC display                  START ###
-  ##############################################*/
+            //sanitize Globals
+            if (((BetterAIInfoGlobals)Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY < 0)
+            {
+                ((BetterAIInfoGlobals)Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY = 0;
+            }
+            else if (((BetterAIInfoGlobals)Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY > 1)
+            {
+                ((BetterAIInfoGlobals)Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY = 1;
+            }
+
+            /*####### Better Old World AI - Base DLL #######
+              ### Fix ZOC display                  START ###
+              ##############################################*/
             for (EffectUnitType eLoopEffectUnit = 0; eLoopEffectUnit < effectUnitsNum(); eLoopEffectUnit++)
             {
                 if (effectUnit(eLoopEffectUnit).maeUnitTraitZOC.Count > 0)

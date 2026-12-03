@@ -152,36 +152,9 @@ namespace BetterAI
 
         }
 
-        //bugfix from Test branch
-        public override int getFatigueLimit()
-        {
-            int iValue = info().miFatigue;
-
-            if (isTribe())
-            {
-                if (!tribe().mbNoFatigueBonus)
-                {
-                    iValue += game().tribeLevel().miFatigue;
-                }
-
-                Tribe pTribe = game().tribe(getTribe());
-                if (pTribe.hasPlayerAlly())
-                {
-                    iValue += pTribe.playerAlly().getTribeFatigueLimitChange();
-                }
-            }
-            else
-            {
-                iValue = Math.Max(infos().Globals.UNIT_MIN_BASE_FATIGUE, iValue);
-            }
-
-            return Math.Max(1, iValue + getFatigueExtra());
-        }
-
-
-        /*####### Better Old World AI - Base DLL #######
-          ### Land Unit Water Movement         START ###
-          ##############################################*/
+/*####### Better Old World AI - Base DLL #######
+  ### Land Unit Water Movement         START ###
+  ##############################################*/
         //this whole DirtyType and NetworkData part is still opague to me, so I'm hoping this works without
         //ToDo: do this with DirtyType and NetworkData
 
@@ -1049,7 +1022,7 @@ namespace BetterAI
 
                                     if ((pLoopUnit.getCooldown() == infos().Globals.UNLIMBERED_COOLDOWN) || (pLoopUnit.getCooldown() == infos().Globals.ANCHORED_COOLDOWN))
                                     {
-                                        pLoopUnit.doCooldown(infos().Globals.ATTACKED_COOLDOWN, bForce: true);
+                                        pLoopUnit.doCooldown(infos().Globals.ATTACKED_COOLDOWN, pActingPlayer, bForce: true);
                                     }
 
 
@@ -1088,7 +1061,7 @@ namespace BetterAI
 
                 if (apDefendingTileOutcomes.Count > 0 && apDefendingTileOutcomes[0].eOutcome.HasFlag(AttackOutcome.ROUT))
                 {
-                    doCooldown(infos().Globals.ROUT_COOLDOWN);
+                    doCooldown(infos().Globals.ROUT_COOLDOWN, pActingPlayer);
                     if (hasPlayer())
                     {
                         changeRoutChain(1, pActingPlayer);
@@ -1114,13 +1087,15 @@ namespace BetterAI
                         setCooldown(infos().Globals.ATTACK_COOLDOWN);
                     }
 
-                    doCooldown(infos().Globals.ATTACK_COOLDOWN, bTestTurn: true);
+                    doCooldown(infos().Globals.ATTACK_COOLDOWN, pActingPlayer, bTestTurn: true);
                 }
             }
             else
             {
                 killBones();
             }
+
+            setAlliedPlayerMoved(isPlayerAlly(pActingPlayer) ? pActingPlayer.getPlayer() : PlayerType.NONE);
 
             if (hasPlayer())
             {
@@ -1256,7 +1231,7 @@ namespace BetterAI
                         if (canHaveRoutCooldown(pToTile, pToTile, pDefendingUnit, pActingPlayer))
                         {
                             zAttack.eOutcome |= AttackOutcome.ROUT;
-                            doCooldown(infos().Globals.ROUT_COOLDOWN, bForce: true);
+                            doCooldown(infos().Globals.ROUT_COOLDOWN, pActingPlayer, bForce: true);
                             if (hasPlayer())
                             {
                                 changeRoutChain(1, pActingPlayer);
@@ -1270,10 +1245,9 @@ namespace BetterAI
                 }
             }
 
-
-            if (hasPlayer())
+            if (!(pToTile.hasNotHiddenUnit(getTeam())))
             {
-                if (!(pToTile.hasNotHiddenUnit(getTeam())))
+                if (hasPlayer())
                 {
                     if (pToTile.hasImprovementTribeSite())
                     {
@@ -1281,11 +1255,15 @@ namespace BetterAI
 
                         player().pushLogData(() => TextManager.TEXT("TEXT_GAME_CAMP_DESTROYED_LOG_DATA", HelpText.buildTribeLinkVariable(pToTile.getImprovementTribeSite(), game()), HelpText.buildImprovementLinkVariable(pToTile.getImprovement(), game(), pToTile)), GameLogType.CAMP_DESTROYED, getTileID());
                     }
+                }
 
-                    if (pActingPlayer != null)
-                    {
-                        game().doTileTexts(mapBuilders => pToTile.doImprovementBonus(mapBuilders, this, pActingPlayer, bOwnerActing), pToTile.getID(), azTileTexts, ePlayer => game().areTeamsAllied(game().player(ePlayer).getTeam(), pActingPlayer.getTeam()));
-                    }
+                if (pActingPlayer != null)
+                {
+                    game().doTileTexts(mapBuilders => pToTile.doImprovementBonus(mapBuilders, this, pActingPlayer, bOwnerActing), pToTile.getID(), azTileTexts, ePlayer => game().areTeamsAllied(game().player(ePlayer).getTeam(), pActingPlayer.getTeam()));
+                }
+                else
+                {
+                    pToTile.doImprovementBonus(null, this, null, bOwnerActing);
                 }
             }
 

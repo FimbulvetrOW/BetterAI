@@ -247,22 +247,6 @@ namespace BetterAI
   ### Border Reveal                      END ###
   ##############################################*/
 
-        //bugfix, fixed differently on Test branch
-        public override void makeTechAcquired(TechType eIndex, bool bRecord, bool bReset = true)
-        {
-            base.makeTechAcquired(eIndex, bRecord, bReset: false);
-
-            if (bRecord)
-            {
-                recordTechPathHistory(eIndex);
-            }
-
-            if (bReset)
-            {
-                doTechsAvailable(bRedraw: true);
-            }
-        }
-
         //lines 8855-9323
         public override bool changeEffectPlayerCount(EffectPlayerType eIndex, int iChange, bool bCheckVictory)
         {
@@ -1010,7 +994,7 @@ namespace BetterAI
             ////UnityEngine.Debug.Log("Player.findLeaderIndex");
 
             int iLeaderIndex = getLeaders().IndexOf(pCharacter.getID());
-            if (!bIncludeRegents || iLeaderIndex == -1)
+            if (bIncludeRegents || iLeaderIndex == -1)
             {
                 return iLeaderIndex;
             }
@@ -1018,7 +1002,7 @@ namespace BetterAI
             int iNumPriorRegents = 0;
             //if (!bIncludeRegents)
             {
-                for (int i = 0; i < iLeaderIndex - 1; i++) //stop before iLeaderIndex because game().character(getLeaders()[iLeaderIndex] == pCharacter
+                for (int i = 0; i < iLeaderIndex; i++) //stop before iLeaderIndex because game().character(getLeaders()[iLeaderIndex] == pCharacter
                                                         //and pCharacter is handled separately below
                 {
                     if (game().character(getLeaders()[i]).isOrWasRegent())
@@ -1026,9 +1010,16 @@ namespace BetterAI
                         ++iNumPriorRegents;
                     }
                 }
-                if ((!pCharacter.isLeader() && pCharacter.isOrWasRegent()))
+                if (pCharacter.isOrWasRegent())
                 {
-                    iNumPriorRegents += ((BetterAIInfoGlobals)infos().Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY;
+                    if (pCharacter.isLeader())
+                    {
+                        iNumPriorRegents += 1 - ((BetterAIInfoGlobals)infos().Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY;
+                    }
+                    else
+                    {
+                        iNumPriorRegents += ((BetterAIInfoGlobals)infos().Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY;
+                    }
                     // BAI_PROPER_REGENT_LEGITIMACY_DECAY == 1: when a Chosen Heir (or anyone else) takes over after a Regent,
                     // legitimacy from the now-former Regent is 1/2, like the legitimacy from the leader before the Regent,
                     // and will continue to have the same decay factor as that leader from before.
@@ -1050,8 +1041,8 @@ namespace BetterAI
                 return mpCurrentData.mliLeaders.Count;
             }
 
-            int iNumLeaders = 1; //always count current leader
-            for (int i = 0; i < getLeaders().Count - 1 ; i++)  //don't check current leader
+            int iNumLeaders = ((BetterAIInfoGlobals)infos().Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY; //always count current leader
+            for (int i = 0; i < getLeaders().Count - ((BetterAIInfoGlobals)infos().Globals).BAI_PROPER_REGENT_LEGITIMACY_DECAY; i++)  //don't check current leader
             {
                 if (!game().character(getLeaders()[i]).isOrWasRegent())
                 {

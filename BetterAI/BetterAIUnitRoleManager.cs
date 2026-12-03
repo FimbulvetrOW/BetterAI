@@ -87,9 +87,6 @@ namespace BetterAI
                 {
                     //using var profileScope = new UnityProfileScope("UnitRoleManager.assignAttackUnits");
 
-                    using var tileSetScoped = CollectionCache.GetHashSetScoped<int>();
-                    HashSet<int> targetsChecked = tileSetScoped.Value;
-
                     for (int iTargetIndex = 0; iTargetIndex < maTargetUnitValues.Count; ++iTargetIndex)
                     {
                         TargetUnitValue val = maTargetUnitValues[iTargetIndex];
@@ -102,12 +99,8 @@ namespace BetterAI
                         {
                             continue;
                         }
-                        int iTargetTile = val.miTargetID;
-                        if (targetsChecked.Contains(iTargetTile))
-                        {
-                            continue;
-                        }
-                        Tile pTargetTile = Game.tile(iTargetTile);
+
+                        Tile pTargetTile = Game.tile(val.miTargetID);
                         if (pTargetTile == null)
                         {
                             continue;
@@ -215,7 +208,7 @@ namespace BetterAI
                         }
                         if (bExpansionOnly)
                         {
-                            if (!BAI_AI.getExpansionTargets().Contains(iTargetTile))
+                            if (!BAI_AI.getExpansionTargets().Contains(val.miTargetID))
                             {
                                 continue;
                             }
@@ -303,8 +296,6 @@ namespace BetterAI
                         {
                             continue; // ships can support attacks, but not be the primary attackers (encouraging anchoring and land occupation)
                         }
-
-                        targetsChecked.Add(iTargetTile);
 
                         if (assignUnitstoTarget(eTactics, pTargetTile, eMinThreat, !bAllowFatigue, iMinPowerPercent))
                         {
