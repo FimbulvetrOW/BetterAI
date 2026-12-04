@@ -73,9 +73,9 @@
     <Compile Include="BetterAI.cs" />
     <Compile Include="BetterAICharacter.cs" />
     <Compile Include="BetterAICity.cs" />
-    <Compile Include="BetterAIClientManager.cs" />
-    <Compile Include="BetterAIClientRenderer.cs" />
-    <Compile Include="BetterAIClientUI.cs" />
+    <Compile Include="ClientCore\BetterAIClientManager.cs" />
+    <Compile Include="ClientCore\BetterAIClientRenderer.cs" />
+    <Compile Include="ClientCore\BetterAIClientUI.cs" />
     <Compile Include="BetterAIEnums.cs" />
     <Compile Include="BetterAIGame.cs" />
     <Compile Include="BetterAIGameFactory.cs" />
